@@ -8,6 +8,10 @@
 // 处理顺序在 applyTextTransforms 中固定：数字规范化 → 用户替换规则 → 去句末标点 → 标点转空格。
 // 数字规范化必须在标点处理之前（小数点依赖「点」，标点转空格会吃掉标点）。
 
+import { Converter } from 'opencc-js/cn2t'
+  
+const toTraditional = Converter({ from: 'cn', to: 'twp' })
+  
 import { getSetting, setSetting } from './store'
 import { applyTextReplacements } from './textReplacement'
 import { segmentAsrText } from './textSegmenter'
@@ -451,5 +455,5 @@ export async function applyTextTransforms(
   result = await applyTextReplacements(result)
   if (active('stripTrailingPunctuation')) result = stripTrailingPunctuation(result)
   if (active('punctuationToSpace')) result = replacePunctuationWithSpace(result)
-  return result
+  return toTraditional(result)
 }
