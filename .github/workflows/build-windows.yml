@@ -32,6 +32,15 @@ jobs:
           version: latest
           cache: true
 
+      - name: Verify Vulkan SDK
+        shell: pwsh
+        run: |
+          $sdk = $env:VULKAN_SDK -replace '/', '\'
+          "VULKAN_SDK=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Get-ChildItem $sdk
+          if (Test-Path "$sdk\Include") { "CMAKE_INCLUDE_PATH=$sdk\Include" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append }
+          if (Test-Path "$sdk\Lib") { "CMAKE_LIBRARY_PATH=$sdk\Lib" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append }
+
       - name: Install frontend dependencies
         working-directory: client
         run: npm install
